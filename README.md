@@ -1,87 +1,76 @@
+<div align="center">
+
+<img src="Resources/AppIcon.png" width="112" alt="Fan Control 圖示">
+
 # Fan Control
 
-Native SwiftUI fan and temperature monitor for macOS 15 or newer. The selected visual reference is `docs/selected-design.png`.
+**原生 macOS 風扇轉速與溫度監測工具**
 
-原生 macOS 選單列風扇與溫度監測工具。可即時查看風扇轉速、CPU／GPU 感測器平均溫度及最近 15 分鐘趨勢，並在管理員授權後使用快速調速控制。支援 macOS 15 以上，macOS 26 以上適量採用 Liquid Glass。
+Native SwiftUI fan and temperature monitor for the macOS menu bar.
 
-已發布 **v1.0.3（build 5）**：加入感測器失效保護、控制服務連線與版本確認、選單列 RPM／CPU／GPU 個別顯示開關、常用轉速快捷鍵與整數轉速輸入。已安裝至本機，完成 M4 Mac mini 上的展開面板、快捷調速、數字輸入與恢復自動驗證。驗證範圍見 [安裝實測紀錄](docs/v1.0.3-install-validation-2026-10-26.md) 與 [本地改善紀錄](docs/v1.0.3-local-improvements.md)。
+<p>
+  <img src="https://img.shields.io/badge/version-1.0.4-0A6CFF" alt="版本 1.0.4">
+  <img src="https://img.shields.io/badge/macOS-15%2B-0A6CFF" alt="macOS 15 以上">
+  <img src="https://img.shields.io/badge/Universal-arm64%20%7C%20x86__64-0A6CFF" alt="Universal：Apple Silicon 與 Intel">
+  <img src="https://img.shields.io/badge/Swift-SwiftUI-0A6CFF" alt="SwiftUI">
+</p>
 
-最新版本為 **v1.0.4（build 7）**：軟體名稱統一為 **Fan Control**，主畫面直接並排顯示所有實際偵測到的風扇，每顆都有獨立 RPM、圖表、目標輸入與快捷調速；多顆時依視窗寬度換行，不需切換風扇。Universal DMG 已完成建置、簽章及完整性驗證；詳見 [v1.0.4 版本紀錄](docs/release-v1.0.4.md)。多風扇版面驗證使用模擬資料，實體多風扇調速仍待驗證。
+[官網](https://fancontrol.emo-lab.com/) · [下載 DMG](https://github.com/eqwgeryfgbdf/Fan-Control/releases/tag/v1.0.4) · [使用說明](docs/使用說明.md) · [開發文件](docs/development.md)
 
-[Fan Control 官網](https://fancontrol.emo-lab.com/) · [繁體中文使用說明](docs/使用說明.md) · [實機驗證紀錄](docs/validation.md)
+</div>
 
-![主視窗實機截圖](docs/main-window.png)
+![主視窗：Mac mini M4 風扇轉速曲線與溫度](docs/main-window.png)
 
-v1.0.1 包含風扇控制服務啟動及韌體回讀延遲修正，已於 2026-10-24 在 M4 Mac mini 驗證即時監測、1,500／2,000 RPM 手動調速、降速及恢復自動，見 [手動控制實機測試](docs/manual-control-validation-2026-10-24.md)。macOS 15、Intel 與其他機型尚未完成實機測試。
+<sub>Mac mini M4 實機畫面，擷取自改名前的版本。1.0.4 主畫面改為風扇卡片，見[版面預覽（模擬資料）](docs/multi-fan-dashboard.md)。</sub>
 
-從 [v1.0.4 Release](https://github.com/eqwgeryfgbdf/Fan-Control/releases/tag/v1.0.4) 下載 Universal DMG；公開下載，無須登入 GitHub。
+## 特色
 
-v1.0.2（build 4）正式更名為「風扇管理 Fan Control」，新增選單列迷你轉速走勢，以及展開面板內最近一分鐘的圖表。已完成選單列實機調速、降速、恢復自動與圖表更新驗證，詳見 [選單列與圖表驗證紀錄](docs/menu-bar-chart-validation-2026-10-24.md)。
+| | |
+| --- | --- |
+| **每秒更新** | 顯示風扇轉速、CPU 與 GPU 感測器平均溫度，曲線可看最近 1、5、15 分鐘。 |
+| **所有風扇並排** | 每顆風扇各有轉速、曲線、硬體上下限與目標輸入。 |
+| **選單列面板** | RPM、CPU、GPU 可分別開關，附迷你走勢圖與常用轉速快捷鍵。 |
+| **自動恢復** | 連線中斷、感測器失效、系統過熱或正常結束時，控制服務會嘗試恢復自動模式。 |
+| **資料留在本機** | 歷史只存在記憶體，不會上傳。監測不需要管理員權限。 |
 
-![選單列即時圖表](docs/menu-bar-chart.png)
+<p align="center"><img src="docs/menu-bar-chart.png" width="300" alt="選單列面板：轉速、溫度與最近一分鐘走勢"></p>
 
-## Features
+## 安裝
 
-- A main dashboard with every detected fan displayed in parallel cards: independent actual RPM, 1/5/15-minute history, firmware limits, mode and target controls. Cards wrap with window width; a single fan fills the available width. Restore All Automatic stays in the toolbar.
-- A persistent menu bar item with individually configurable RPM, CPU and GPU temperatures, and an optional monochrome one-minute sparkline. The panel includes a one-minute RPM chart, validated integer input, hardware-filtered 1,500/2,000/2,500 RPM quick actions, Apply, and Restore Automatic.
-- Menu bar trends keep updating when the main chart is paused. Missing readings remain gaps; the chart shows real samples only, with a minimum 200 RPM vertical span to avoid amplifying minor sensor noise. The mini sparkline can be turned off in Settings.
-- Real readings sampled once per second off the main thread. Pausing the chart does not pause sensor readings or control heartbeats. History stays in memory and is not uploaded.
-- macOS 26+ uses the native toolbar appearance and one regular Liquid Glass surface for the interactive fan controls. macOS 15 uses standard material. Reduce Transparency uses an opaque control surface. Data and charts never use custom glass.
-- Standard system fonts and SF Symbols. Light and dark appearance follow the system.
+1. 從 [v1.0.4 Release](https://github.com/eqwgeryfgbdf/Fan-Control/releases/tag/v1.0.4) 下載 Universal DMG。
+2. 將 **Fan Control.app** 拖到 Applications 後開啟。
+3. 只看數值不需授權。要調速時，按「啟用風扇控制」，並依 macOS 提示在「登入項目與延伸功能」允許。
 
-## Build and launch
+從舊版升級時，先恢復自動控制並結束舊版。安裝後移除舊名稱的 App，再到設定按「重新啟動控制服務」。
 
-Requires Xcode 26 or newer and a valid Apple Development or Developer ID signing identity in Keychain.
+> [!IMPORTANT]
+> 此版本使用 Apple Development 簽署，尚未經 Apple 公證。
 
-```sh
-./scripts/build-app.sh
-./scripts/package-dmg.sh
-open 'dist/Fan Control.app'
-```
+## 相容性
 
-The script builds arm64 and x86_64, combines both into universal app/helper executables, embeds the launch daemon, and signs the bundle. Override `SIGNING_IDENTITY` to select a different signing certificate. The minimum OS is encoded as 15.0 in both binary architectures and Info.plist.
+| 項目 | 狀態 |
+| --- | --- |
+| Mac mini M4 監測與手動調速 | 已在 v1.0.1 至 v1.0.3 實機驗證 |
+| v1.0.4 實機調速 | 待驗證 |
+| 實體多風扇調速 | 待驗證，版面以模擬資料測試 |
+| macOS 15、Intel 與其他機型 | 已建置，待實機驗證 |
 
-The current release and default build are 1.0.4 (build 7). `APP_VERSION` and `BUILD_NUMBER` can override these defaults. The packaging script reads that bundle version, creates a DMG with an Applications shortcut and installation notes, verifies the image, and writes its SHA-256 file. It refuses to replace an existing DMG. See [v1.0.4 release notes](docs/release-v1.0.4.md) for the packaged build and validation scope.
+風扇寫入依硬體而異，並非 Apple 公開的穩定 API。無法讀取的溫度會顯示 `—`。
 
-Install the app in `/Applications` or your `~/Applications` folder before enabling the control service. The local deliverable uses development signing; it is not a notarized public release.
+## 從原始碼建置
 
-## Fan control authorization
-
-Monitoring needs no administrator permission. Choose **啟用風扇控制** in the menu panel or Settings to register the bundled helper with Apple's `SMAppService`. macOS may request administrator authentication and approval under System Settings → General → Login Items & Extensions. The application does not collect or save an administrator password.
-
-After approval, choose Manual, select a target within the firmware-reported range, and Apply. The target setting and actual fan speed are displayed separately. A successful write is reported only after mode and target readback; physical RPM can take time to settle.
-
-In v1.0.3, authorization alone does not enable writes. The app verifies the running helper's protocol, version and build first. An older helper shows an update prompt and monitoring remains available. Recovery status stays pending until the helper confirms restoration; the UI also displays the hardware's actual mode separately from the target editor.
-
-When upgrading, restore automatic control and quit the old app before replacing it. Version 1.0.4 uses `Fan Control.app` and the display name **Fan Control**. After installing this build, remove old `風扇管理 Fan Control.app` or `Macmini contoral.app` copies to avoid duplicates. Older v1.0.3 DMGs retain their original bundle name. Launch the new copy from Applications and choose **重新啟動控制服務** in Settings to load the updated helper. If macOS requests approval again, complete it in Login Items & Extensions.
-
-The helper accepts only this app's bundle identifier signed by the same Apple signing team. The app also validates the helper's signature. IPC exposes set-target, restore, ping, and heartbeat; it exposes no arbitrary key writes, shell commands, or filesystem paths.
-
-The service records owned fan IDs before changing hardware in `/var/run/local.macmini.contoral.control.json` (root-owned, mode 0600). It restores owned fans on connection loss, expired 12-second heartbeat lease, serious/critical system thermal state, graceful service termination, and recovery after a service restart. The lease clock includes sleep. The app requests automatic mode before sleep and normal quit. Recovery errors retain journal ownership and are retried. A different program's manual session is not silently taken over.
-
-While manually controlling fans, v1.0.3 independently samples them in the helper. Three seconds of continuous invalid fan readings or loss of a previously available CPU/GPU temperature family triggers automatic recovery, even if app heartbeats continue. Recovery revokes the lease before hardware writes and blocks a new session until recovery finishes. Fault-injection tests exercise this policy using simulated hardware; they are not physical failure tests.
-
-## Compatibility and limits
-
-OS compatibility and hardware sensor compatibility are separate. Temperature maps cover M1–M4 and common Intel keys; unknown or unavailable temperatures show `—`. A model's sensor average means the mean of readable, valid mapped sensors, not case temperature or ambient temperature. SMC keys and fan writes are hardware-specific and are not a stable public Apple API.
-
-Only the local M4 machine has been available for physical verification. macOS 15 and Intel runtime testing require additional machines. An Intel build is not an Intel hardware test. Do not describe a new model as validated until live reading and restoration tests pass on it.
-
-## Checks
+需要 Xcode 26 以上，以及鑰匙圈中的 Apple Development 或 Developer ID 簽署憑證。
 
 ```sh
 swift test
-swift run MacminiProbe 5
+./scripts/build-app.sh
+open 'dist/Fan Control.app'
 ```
 
-Core tests cover decoding, range/non-finite validation before any hardware write, persistence before mutation, external manual ownership, write failure restoration, recovery journals, absent temperatures, and the heartbeat boundary. `MacminiProbe` performs read-only JSON sampling.
+打包、授權機制、安全恢復與測試細節見[開發文件](docs/development.md)。
 
-See `docs/validation.md` and `design-qa.md` for the actual verification record. See `THIRD_PARTY_NOTICES.md` for Stats attribution and the MIT license.
+## 文件
 
-## Apple references
-
-- [Materials and Liquid Glass guidance](https://developer.apple.com/design/human-interface-guidelines/materials)
-- [Applying Liquid Glass to custom views](https://developer.apple.com/documentation/swiftui/applying-liquid-glass-to-custom-views)
-- [MenuBarExtra](https://developer.apple.com/documentation/swiftui/menubarextra)
-- [Charts design guidance](https://developer.apple.com/design/human-interface-guidelines/charts)
-- [SMAppService](https://developer.apple.com/documentation/servicemanagement/smappservice)
+- [v1.0.4 版本紀錄](docs/release-v1.0.4.md)
+- [實機驗證紀錄](docs/validation.md) · [手動控制測試](docs/manual-control-validation-2026-10-24.md) · [選單列與圖表驗證](docs/menu-bar-chart-validation-2026-10-24.md) · [v1.0.3 安裝實測](docs/v1.0.3-install-validation-2026-10-26.md) · [v1.0.3 改善紀錄](docs/v1.0.3-local-improvements.md)
+- [第三方聲明](THIRD_PARTY_NOTICES.md)
